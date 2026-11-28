@@ -383,10 +383,15 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 			update_option( 'geshmak_luach_cache_version', $this->cache_version() + 1, false );
 
 			global $wpdb;
-			$like = $wpdb->esc_like( '_transient_gl' ) . '%';
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like ) );
-			$like_to = $wpdb->esc_like( '_transient_timeout_gl' ) . '%';
-			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like_to ) );
+			// Our keys are "gl", the cache version, then "_". The digits matter: "gl"
+			// alone also matches other plugins' transients, such as "global_…".
+			$wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name REGEXP %s",
+					$wpdb->esc_like( '_transient_' ) . '%',
+					'^_transient_(timeout_)?gl[0-9]+_'
+				)
+			);
 
 			if ( wp_using_ext_object_cache() && function_exists( 'wp_cache_flush_group' ) ) {
 				wp_cache_flush_group( GESHMAK_LUACH_CACHE_GROUP );
