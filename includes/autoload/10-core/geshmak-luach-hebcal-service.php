@@ -10,7 +10,9 @@
  *   - Build normalised requests for every Hebcal REST family.
  *   - Fetch via wp_remote_get with a descriptive User-Agent (Hebcal etiquette).
  *   - Cache aggressively (persistent object cache when available, transients otherwise).
- *   - Serve stale cache on failure (never blank a surface).
+ *   - Serve stale cache on failure, as long as it is still correct for today.
+ *   - Never let a slow or unavailable Hebcal tie up PHP workers: short timeout,
+ *     failures remembered, one request at a time per cache entry.
  *   - Return clean, structured PHP arrays — not raw JSON.
  *
  * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
@@ -38,6 +40,21 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 		 */
 		const ATTRIBUTION_TEXT = 'Calendar data by Hebcal.com (CC BY 4.0)';
 		const ATTRIBUTION_URL  = 'https://www.hebcal.com/';
+
+		/**
+		 * How long Hebcal is waited for, in seconds: during a page load, and
+		 * during WP-Cron where no visitor is waiting.
+		 */
+		const TIMEOUT_PAGE = 4;
+		const TIMEOUT_CRON = 15;
+
+		/**
+		 * How long a failure is remembered before trying again, in seconds.
+		 * DOWN applies to every request (Hebcal unreachable or erroring), FAIL to
+		 * the one request that failed.
+		 */
+		const BACKOFF_DOWN = 60;
+		const BACKOFF_FAIL = 300;
 
 		/**
 		 * Singleton instance.
@@ -285,6 +302,78 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 		}
 
 		/**
+		 * Remove from cache.
+		 *
+		 * @param string $key
+		 * @return void
+		 */
+		protected function cache_delete( $key ) {
+			if ( wp_using_ext_object_cache() ) {
+				wp_cache_delete( $key, GESHMAK_LUACH_CACHE_GROUP );
+				return;
+			}
+			delete_transient( $key );
+		}
+
+		/**
+		 * Claim the right to fetch one cache entry. Atomic with a persistent object
+		 * cache; with transients, requests arriving in the same instant can still
+		 * both get through.
+		 *
+		 * @param string $key
+		 * @param int    $ttl Safety expiry in case the request dies mid-fetch.
+		 * @return bool False when another request is already fetching.
+		 */
+		protected function acquire_lock( $key, $ttl ) {
+			if ( wp_using_ext_object_cache() ) {
+				return (bool) wp_cache_add( $key, 1, GESHMAK_LUACH_CACHE_GROUP, $ttl );
+			}
+			if ( false !== get_transient( $key ) ) {
+				return false;
+			}
+			set_transient( $key, 1, $ttl );
+			return true;
+		}
+
+		/**
+		 * Key for the backup of a "from today" calendar window. It leaves the dates
+		 * out, so a copy saved on an earlier day can still be found.
+		 *
+		 * @param string $endpoint
+		 * @param array  $params
+		 * @return string Empty when this is not a "from today" window.
+		 */
+		protected function rolling_key( $endpoint, $params ) {
+			if ( self::ENDPOINT_CALENDAR !== $endpoint && self::ENDPOINT_LEYNING !== $endpoint ) {
+				return '';
+			}
+			if ( empty( $params['start'] ) || empty( $params['end'] ) || current_time( 'Y-m-d' ) !== $params['start'] ) {
+				return '';
+			}
+			$params['span'] = (int) round( ( strtotime( $params['end'] ) - strtotime( $params['start'] ) ) / DAY_IN_SECONDS );
+			unset( $params['start'], $params['end'] );
+
+			return $this->cache_key( $endpoint, $params ) . '_r';
+		}
+
+		/**
+		 * Whether a request is for today's date only (zmanim or date conversion).
+		 * Its cache key is never asked for again once the day has passed.
+		 *
+		 * @param array $params
+		 * @return bool
+		 */
+		protected function is_today_only( $params ) {
+			if ( isset( $params['date'] ) ) {
+				return current_time( 'Y-m-d' ) === $params['date'];
+			}
+			if ( isset( $params['gy'], $params['gm'], $params['gd'] ) ) {
+				return current_time( 'Y-n-j' ) === (int) $params['gy'] . '-' . (int) $params['gm'] . '-' . (int) $params['gd'];
+			}
+			return false;
+		}
+
+		/**
 		 * Clear all Luach caches: bump the version (abandons object-cache + future
 		 * transient keys) and delete our existing transients directly.
 		 *
@@ -323,8 +412,7 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 			$params['cfg'] = 'json';
 			ksort( $params );
 
-			$key       = $this->cache_key( $endpoint, $params );
-			$stale_key = $key . '_s';
+			$key = $this->cache_key( $endpoint, $params );
 
 			// Fresh cache hit.
 			$cached = $this->cache_get( $key );
@@ -337,20 +425,58 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 			}
 			$ttl = max( MINUTE_IN_SECONDS, $ttl );
 
+			$rolling_key = $allow_stale ? $this->rolling_key( $endpoint, $params ) : '';
+			$today_only  = $this->is_today_only( $params );
+
+			// Keys that carry today's date are dead tomorrow, so don't keep them long.
+			if ( '' !== $rolling_key || $today_only ) {
+				$ttl = min( $ttl, 2 * DAY_IN_SECONDS );
+			}
+
+			// Hebcal failed recently: answer from the backup without calling it again.
+			$down_key = 'gl' . $this->cache_version() . '_down';
+			$fail_key = $key . '_f';
+			if ( false !== $this->cache_get( $down_key ) || false !== $this->cache_get( $fail_key ) ) {
+				return $this->fallback( $key, $rolling_key, $allow_stale, 'Hebcal failed recently; waiting before retrying.' );
+			}
+
+			$timeout = wp_doing_cron() ? self::TIMEOUT_CRON : self::TIMEOUT_PAGE;
+
+			/**
+			 * Filter how long Hebcal is waited for, in seconds.
+			 *
+			 * @param int    $timeout  Seconds.
+			 * @param string $endpoint One of the ENDPOINT_* constants.
+			 */
+			$timeout = max( 1, (int) apply_filters( 'geshmak_luach_http_timeout', $timeout, $endpoint ) );
+
+			// Another request is already fetching this: don't queue a second worker behind it.
+			$lock_key = $key . '_l';
+			if ( ! $this->acquire_lock( $lock_key, $timeout + 5 ) ) {
+				$result = $this->fallback( $key, $rolling_key, $allow_stale, 'Another request is fetching this.' );
+				// Nothing to show this once, so keep that gap out of the page cache.
+				if ( is_wp_error( $result ) && ! defined( 'DONOTCACHEPAGE' ) ) {
+					define( 'DONOTCACHEPAGE', true );
+				}
+				return $result;
+			}
+
 			$url      = add_query_arg( array_map( 'rawurlencode', array_map( 'strval', $params ) ), $endpoint );
 			$response = wp_remote_get(
 				$url,
 				array(
-					'timeout'    => 15,
+					'timeout'    => $timeout,
 					'user-agent' => $this->user_agent(),
 					'headers'    => array( 'Accept' => 'application/json' ),
 				)
 			);
 
 			$error = '';
+			$down  = false;
 
 			if ( is_wp_error( $response ) ) {
 				$error = $response->get_error_message();
+				$down  = true;
 			} else {
 				$code = (int) wp_remote_retrieve_response_code( $response );
 				$body = wp_remote_retrieve_body( $response );
@@ -358,23 +484,67 @@ if ( ! class_exists( 'Geshmak_Luach_Hebcal_Service' ) ) {
 
 				if ( 200 === $code && is_array( $data ) ) {
 					$this->cache_set( $key, $data, $ttl );
-					// Long-lived stale copy for resilience (skipped for real-time data).
-					if ( $allow_stale ) {
-						$this->cache_set( $stale_key, $data, YEAR_IN_SECONDS );
+					// Backup copy for when Hebcal fails (skipped for real-time data).
+					if ( '' !== $rolling_key ) {
+						$this->cache_set( $rolling_key, $data, YEAR_IN_SECONDS );
+					} elseif ( $allow_stale && ! $today_only ) {
+						$this->cache_set( $key . '_s', $data, YEAR_IN_SECONDS );
 					}
+					$this->cache_delete( $lock_key );
 					return $data;
 				}
 
 				$error = 'HTTP ' . $code . ( isset( $data['error'] ) ? ' — ' . $data['error'] : '' );
+				$down  = 429 === $code || $code >= 500;
 			}
 
-			// Failure path — serve the last good value rather than blanking the surface.
+			// Remember the failure before releasing the lock.
+			if ( $down ) {
+				$this->cache_set( $down_key, 1, self::BACKOFF_DOWN );
+			}
+			$this->cache_set( $fail_key, 1, min( self::BACKOFF_FAIL, $ttl ) );
+			$this->cache_delete( $lock_key );
+
 			$this->log( 'Fetch failed for ' . $url . ' :: ' . $error );
 
-			if ( $allow_stale ) {
-				$stale = $this->cache_get( $stale_key );
+			return $this->fallback( $key, $rolling_key, $allow_stale, $error );
+		}
+
+		/**
+		 * The best backup available when Hebcal can't be asked.
+		 *
+		 * A "from today" window may have been saved on an earlier day, so entries
+		 * dated before today are dropped; if nothing is left there is no backup.
+		 * Today-only data (zmanim, Hebrew date) has none: another day's times would
+		 * be wrong.
+		 *
+		 * @param string $key         Cache key of the request.
+		 * @param string $rolling_key Rolling backup key, or ''.
+		 * @param bool   $allow_stale Whether a backup may be served at all.
+		 * @param string $error       Message for the WP_Error.
+		 * @return array|WP_Error
+		 */
+		protected function fallback( $key, $rolling_key, $allow_stale, $error ) {
+			if ( $allow_stale && '' === $rolling_key ) {
+				$stale = $this->cache_get( $key . '_s' );
 				if ( false !== $stale ) {
 					return $stale;
+				}
+			} elseif ( $allow_stale ) {
+				$stale = $this->cache_get( $rolling_key );
+				if ( isset( $stale['items'] ) && is_array( $stale['items'] ) ) {
+					$today          = current_time( 'Y-m-d' );
+					$stale['items'] = array_values(
+						array_filter(
+							$stale['items'],
+							static function ( $item ) use ( $today ) {
+								return isset( $item['date'] ) && substr( (string) $item['date'], 0, 10 ) >= $today;
+							}
+						)
+					);
+					if ( ! empty( $stale['items'] ) ) {
+						return $stale;
+					}
 				}
 			}
 

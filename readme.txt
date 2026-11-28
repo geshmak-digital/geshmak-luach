@@ -4,7 +4,7 @@ Donate link:
 Tags: hebcal, jewish calendar, zmanim, candle lighting, parsha, hebrew date, elementor
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 1.5.3
+Stable tag: 1.6.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -32,7 +32,7 @@ Every surface calls a single cached Hebcal service, so the API is never hit dire
 
 **Caching & resilience**
 
-Responses are cached aggressively (persistent object cache when available, transients otherwise). On an API failure the last cached value is served (stale-on-error) so a widget never blanks out. A daily WP-Cron warmer pre-fetches the current and next week for the default location.
+Responses are cached aggressively (persistent object cache when available, transients otherwise). On an API failure a saved copy is served where it is still correct (stale-on-error); zmanim and the Hebrew date are never taken from another day. Hebcal is given only a few seconds during a page load, and failures are not retried on every view. A daily WP-Cron warmer pre-fetches the current and next week for the default location.
 
 **Transliteration**
 
@@ -121,12 +121,15 @@ Example: `[geshmak_luach_assur_melacha geonameid="2158177"]`
 
 In any Heading, Text or Button widget, click the dynamic-tags icon and choose from the **Luach** group. Each tag has an optional GeoNames ID and transliteration override in its settings.
 
-* **Luach: Parsha** — this week's parsha name.
+* **Luach: Parsha** — this week's parsha name only, without "Parshas" (e.g. "Toldos").
 * **Luach: Candle Lighting** — the next candle-lighting time.
 * **Luach: Havdalah** — the next havdalah time.
 * **Luach: Hebrew Date (today)** — today's Hebrew date.
 * **Luach: Next Holiday** — the name of the next upcoming holiday.
-* **Luach: Zman (today)** — a single halachic time you pick from a dropdown (sunrise, sunset, etc.).
+* **Luach: Zmanim** — one or more halachic times you pick from a list in the tag settings (sunrise, sunset, latest Shema, etc.), for today or a date you choose, optionally with each time's name.
+* **Luach: Date conversion** — Gregorian to Hebrew (today or a date, optionally after sunset; transliterated, Hebrew or both) or Hebrew to Gregorian.
+* **Luach: Assur Melacha** — whether melacha is forbidden right now at the location, with optional custom wording for each state.
+* **Luach: Learning schedule** — today's portion of a schedule you pick: Daf Yomi, Mishna Yomis, Nach Yomi, Yerushalmi Yomi, Tanach Yomi, daily Tehillim, daily Rambam, Sefer Hamitzvos, Kitzur Shulchan Aruch, Aruch Hashulchan, Chofetz Chaim, Shemiras Halashon, Pirkei Avos or Daf-a-Week.
 
 = Elementor Atomic (V4) Widgets =
 
@@ -163,6 +166,17 @@ Yes. Every shortcode and Elementor surface accepts per-instance overrides (locat
 2. A candle-lighting shortcode rendered on the front end.
 
 == Changelog ==
+
+= 1.6.0 =
+
+* Changed: the **Luach: Parsha** dynamic tag now returns just the parsha name ("Toldos"), without the "Parshas" lead-in.
+* New: **Luach: Date conversion** dynamic tag (Gregorian to Hebrew and back).
+* New: **Luach: Assur Melacha** dynamic tag, with optional custom text for forbidden and permitted.
+* New: **Luach: Learning schedule** dynamic tag — pick a schedule (Daf Yomi, Mishna Yomis, Nach Yomi and more) and it shows today's portion.
+* Changed: the zman tag is now **Luach: Zmanim**. It still works on existing pages, and now accepts several times at once, a date, and an option to show each time's name.
+* Performance: a slow or unavailable Hebcal can no longer tie up the server. During a page load it is now waited for 4 seconds instead of 15 (filter: `geshmak_luach_http_timeout`), a failure is remembered for a short while instead of being retried on every view, and only one request at a time fetches the same data.
+* Fixed: when Hebcal is unreachable on a new day, candle lighting, parsha, holiday and leyning surfaces can now show upcoming entries from an earlier saved copy. Zmanim and the Hebrew date are never taken from another day.
+* Fixed: day-specific cache entries are now kept for two days instead of piling up in the database for a year.
 
 = 1.5.3 =
 
