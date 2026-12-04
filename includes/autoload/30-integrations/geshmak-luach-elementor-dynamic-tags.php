@@ -9,7 +9,7 @@
  *
  * Output is plain text (dynamic tags feed into widgets that handle their own markup).
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -9,7 +9,7 @@
  * Per-instance overrides on shortcodes / Elementor surfaces take precedence over
  * these site-wide globals.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,13 +23,13 @@ define( 'GESHMAK_LUACH_SETTINGS_SLUG', 'geshmak-luach' );
 // MENU
 // ---------------------------------------------------------------------------
 
-// Priority 20: after the shared "Geshmak!" parent menu (default priority 10) exists.
+// Priority 20: after the shared "Geshmak" parent menu (default priority 10) exists.
 add_action( 'admin_menu', 'geshmak_luach_register_menu', 20 );
 
 if ( ! function_exists( 'geshmak_luach_register_menu' ) ) {
 	/**
-	 * Register Luach under the shared Geshmak! menu, or as its own top-level
-	 * menu when the shared parent (Geshmak! WordPress Essentials) is not active.
+	 * Register Luach under the shared Geshmak menu, or as its own top-level
+	 * menu when the shared parent (Geshmak WordPress Essentials) is not active.
 	 *
 	 * @return void
 	 */
@@ -50,7 +50,7 @@ if ( ! function_exists( 'geshmak_luach_register_menu' ) ) {
 		if ( $has_parent ) {
 			add_submenu_page(
 				$parent,
-				__( 'Geshmak! - Luach', 'geshmak-luach' ),
+				__( 'Geshmak Luach', 'geshmak-luach' ),
 				__( 'Luach', 'geshmak-luach' ),
 				'manage_options',
 				GESHMAK_LUACH_SETTINGS_SLUG,
@@ -423,7 +423,7 @@ if ( ! function_exists( 'geshmak_luach_render_settings_page' ) ) {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'Geshmak! - Luach', 'geshmak-luach' ); ?></h1>
+			<h1><?php echo esc_html__( 'Geshmak Luach', 'geshmak-luach' ); ?></h1>
 
 			<form action="options.php" method="post">
 				<?php

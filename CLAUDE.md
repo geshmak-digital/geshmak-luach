@@ -1,4 +1,4 @@
-# CLAUDE.md — Geshmak! Plugin: Luach
+# CLAUDE.md — Geshmak Plugin: Luach
 
 > This file is read automatically by Claude Code at the start of every session in this repository.
 
@@ -6,7 +6,7 @@
 
 ## This Plugin
 
-- **Display name:** Geshmak! - Luach
+- **Display name:** Geshmak Luach
 - **Slug:** `geshmak-luach`
 - **Main file:** `geshmak-luach.php`
 - **GitHub repo (PUBLIC):** https://github.com/geshmak-digital/geshmak-luach/
@@ -24,7 +24,7 @@
 
 ---
 
-## Geshmak! conventions (summary)
+## Geshmak conventions (summary)
 
 - `<?php /** בס״ד` header + `if ( ! defined( 'ABSPATH' ) ) { exit; }` on every PHP file.
 - All code prefixed `geshmak_luach_`; constants `GESHMAK_LUACH_*`; text domain `geshmak-luach`.

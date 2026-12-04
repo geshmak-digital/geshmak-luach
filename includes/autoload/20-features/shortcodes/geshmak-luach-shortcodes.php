@@ -16,7 +16,7 @@
  *   [geshmak_luach_leyning]       Torah reading detail
  *   [geshmak_luach_yahrzeit]      yahrzeit / Hebrew birthday / anniversary
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

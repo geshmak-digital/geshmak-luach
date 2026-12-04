@@ -1,12 +1,12 @@
 <?php
 /** בס״ד
- * GESHMAK! UPDATES: CHECK ALL, UPDATE ALL, UPDATE IN PLACE
+ * GESHMAK UPDATES: CHECK ALL, UPDATE ALL, UPDATE IN PLACE
  *
- * Adds two buttons above the plugin table on Geshmak! > Updates ("Check for updates"
+ * Adds two buttons above the plugin table on Geshmak > Updates ("Check for updates"
  * and "Update all"), and runs every update on that screen without leaving it, through
  * WordPress's own `update-plugin` AJAX action (the one the Plugins page uses).
  *
- * Identical in every Geshmak! plugin on purpose, like the table itself: every function
+ * Identical in every Geshmak plugin on purpose, like the table itself: every function
  * uses the shared `geshmak_updates_bulk_` namespace and is function_exists()-guarded,
  * so whichever copy loads first does the work.
  *
@@ -15,7 +15,7 @@
  * buttons. The "Update now" links are picked up by their own address, so without
  * JavaScript they still work the standard WordPress way.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +38,7 @@ if ( ! function_exists( 'geshmak_updates_bulk_register' ) ) {
 		}
 		add_settings_section(
 			'geshmak_updates_channels',
-			__( 'Geshmak! plugins', 'geshmak-updates' ),
+			__( 'Geshmak plugins', 'geshmak-updates' ),
 			'geshmak_updates_bulk_render',
 			defined( 'GESHMAK_UPDATES_SETTINGS_SLUG' ) ? GESHMAK_UPDATES_SETTINGS_SLUG : 'geshmak-updates'
 		);
@@ -239,7 +239,7 @@ if ( ! function_exists( 'geshmak_updates_bulk_check' ) ) {
 	add_action( 'admin_post_geshmak_updates_check_all', 'geshmak_updates_bulk_check' );
 
 	/**
-	 * Check every registered Geshmak! plugin for updates, then return to the screen.
+	 * Check every registered Geshmak plugin for updates, then return to the screen.
 	 *
 	 * @return void
 	 */

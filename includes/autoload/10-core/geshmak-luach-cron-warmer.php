@@ -6,7 +6,7 @@
  * default location, so no visitor ever hits a cold cache. All fetches go through
  * the Hebcal service, which caches them; the warmer simply primes that cache.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -1,10 +1,10 @@
-=== Geshmak! Luach ===
+=== Geshmak Luach ===
 Contributors: Tom Kriha Goldstein (tom@krihagoldstein.com.au)
 Donate link:
 Tags: hebcal, jewish calendar, zmanim, candle lighting, parsha, hebrew date, elementor
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -36,7 +36,7 @@ Responses are cached aggressively (persistent object cache when available, trans
 
 **Transliteration**
 
-Hebcal returns Sephardi romanisation. Geshmak! - Luach remaps it to the scheme you choose — Modern Ashkenaz by default ("Shavuos", "Parshas") — while always preserving the original Hebrew, wrapped for RTL.
+Hebcal returns Sephardi romanisation. Geshmak Luach remaps it to the scheme you choose — Modern Ashkenaz by default ("Shavuos", "Parshas") — while always preserving the original Hebrew, wrapped for RTL.
 
 **Attribution**
 
@@ -167,9 +167,13 @@ Yes. Every shortcode and Elementor surface accepts per-instance overrides (locat
 
 == Changelog ==
 
+= 1.7.1 =
+
+Text: the plugin now writes Geshmak without the exclamation mark everywhere: its name, the Geshmak admin menu and Updates screen, notices, comments and this readme. No change to how anything works.
+
 = 1.7.0 =
 
-New: Geshmak! > Updates has "Check for updates" and "Update all" buttons, and updates now run on that page instead of opening a separate one.
+New: Geshmak > Updates has "Check for updates" and "Update all" buttons, and updates now run on that page instead of opening a separate one.
 
 = 1.6.1 =
 
@@ -188,7 +192,7 @@ New: Geshmak! > Updates has "Check for updates" and "Update all" buttons, and up
 
 = 1.5.3 =
 
-Adds the default Geshmak! icon and banner, shown on the Updates screen and in the plugin details popup. No code changes.
+Adds the default Geshmak icon and banner, shown on the Updates screen and in the plugin details popup. No code changes.
 
 = 1.5.2 =
 
@@ -217,7 +221,7 @@ The bundled Plugin Update Checker library, which this plugin uses to find its ow
 
 = 1.2.0 =
 
-* Changed: the Luach settings page now lives under the shared **Geshmak!** admin menu, labelled "Luach". If Geshmak! WordPress Essentials isn't active it still appears as its own top-level menu. The page address (`admin.php?page=geshmak-luach`) is unchanged.
+* Changed: the Luach settings page now lives under the shared **Geshmak** admin menu, labelled "Luach". If Geshmak WordPress Essentials isn't active it still appears as its own top-level menu. The page address (`admin.php?page=geshmak-luach`) is unchanged.
 * New: the parsha surface now carries its special Shabbos — Zachor, Parah, HaChodesh, Shekalim, HaGadol, Shuva and the rest. Hebcal already returned it alongside the parsha and the plugin was discarding it. Shown by default on `[geshmak_luach_parsha]` and the Parsha atomic widget (turn off with `show_special="0"` or the new switch), and available as a new **Luach: Special Shabbos** Elementor dynamic tag that renders nothing on an ordinary week.
 * New: the Hebrew date is now also available pre-split into day, month and year (`hebrew_parts`), so each can be styled separately. Opt in with `show_parts="1"` on `[geshmak_luach_hebrew_date]` / `[geshmak_luach_convert]`, or the "Split day / month / year" switch on the Hebrew Date atomic widget. The default output is unchanged.
 * New: yahrzeit / birthday / anniversary items now expose which occurrence they are as a number, rendered as a `data-anniversary` attribute so milestone years can be styled.

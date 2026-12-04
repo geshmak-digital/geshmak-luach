@@ -13,7 +13,7 @@
  * The manual GeoNames ID field always remains, as a fallback if Hebcal changes
  * or removes the (undocumented) search endpoint.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

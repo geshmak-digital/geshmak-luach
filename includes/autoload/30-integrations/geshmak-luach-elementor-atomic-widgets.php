@@ -13,7 +13,7 @@
  * `use` aliases are safe at file level; the CLASS definitions and registration are
  * deferred to `elementor/init`, where the Atomic base class is guaranteed to exist.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -3,10 +3,10 @@
  * Plugin Name: Geshmak Luach
  * Plugin URI: https://github.com/geshmak-digital/geshmak-luach/
  * Description: Adding Jewish calendar calculations in WordPress and Elementor made easy. Access the full Hebcal API suite: Jewish calendar, candle lighting, parsha, zmanim, Hebrew dates, holidays, leyning and yahrzeits; through WordPress shortcodes, Elementor (V3) dynamic tags and Elementor Atomic (V4) widgets. Aggressively cached, transliteration-aware, RTL-ready.
- * Version: 1.7.0
+ * Version: 1.7.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
- * Author: Tom Kriha Goldstein // Geshmak! // https://geshmak.com.au/
+ * Author: Tom Kriha Goldstein // Geshmak // https://geshmak.com.au/
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Update URI: https://github.com/geshmak-digital/geshmak-luach/
@@ -35,7 +35,7 @@ $geshmak_luach_update_checker = PucFactory::buildUpdateChecker(
 	'geshmak-luach'
 );
 
-// Update channel (Geshmak! > Updates): Development also takes GitHub pre-releases.
+// Update channel (Geshmak > Updates): Development also takes GitHub pre-releases.
 $geshmak_update_channels = get_option( 'geshmak_update_channels', array() );
 if ( is_array( $geshmak_update_channels ) && isset( $geshmak_update_channels['geshmak-luach'] ) && 'development' === $geshmak_update_channels['geshmak-luach'] ) {
 	$geshmak_vcs_api = $geshmak_luach_update_checker->getVcsApi();
@@ -44,7 +44,7 @@ if ( is_array( $geshmak_update_channels ) && isset( $geshmak_update_channels['ge
 unset( $geshmak_update_channels, $geshmak_vcs_api );
 
 $GLOBALS['geshmak_update_sources']['geshmak-luach'] = array(
-	'label'    => 'Geshmak! Luach',
+	'label'    => 'Geshmak Luach',
 	'repo'     => 'geshmak-digital/geshmak-luach',
 	'channels' => true,
 );

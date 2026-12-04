@@ -1,8 +1,8 @@
 <?php
 /** בס״ד
- * GESHMAK! UPDATE CHANNELS
+ * GESHMAK UPDATE CHANNELS
  *
- * Adds a table to the shared "Geshmak!" > Updates screen: for each installed Geshmak!
+ * Adds a table to the shared "Geshmak" > Updates screen: for each installed Geshmak
  * plugin, its version, actions and a choice of Production (the default) or Development.
  *
  *   Production  - stable releases only. A GitHub release marked "pre-release" is
@@ -16,7 +16,7 @@
  * slug => 'development'. A slug that is absent is on Production, so a missing or
  * damaged option can only ever mean "stable only".
  *
- * Identical in every Geshmak! plugin on purpose, like the Updates screen itself:
+ * Identical in every Geshmak plugin on purpose, like the Updates screen itself:
  * every function uses the shared `geshmak_updates_` namespace and is
  * function_exists()-guarded, so whichever copy loads first does the work. The table
  * is added as a settings section on the Updates page's own slug rather than by
@@ -41,7 +41,7 @@
  * run `gh release create 3.16.0-beta.1 --prerelease`. Promoting it is a normal
  * release of 3.16.0.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -82,7 +82,7 @@ if ( ! function_exists( 'geshmak_updates_channel_for' ) ) {
 
 if ( ! function_exists( 'geshmak_updates_channel_sources' ) ) {
 	/**
-	 * Every Geshmak! plugin that registered itself for updates, by slug.
+	 * Every Geshmak plugin that registered itself for updates, by slug.
 	 *
 	 * @return array slug => { label, repo, channels? }.
 	 */
@@ -197,7 +197,7 @@ if ( ! function_exists( 'geshmak_updates_channels_changed' ) ) {
 // TABLE
 //
 // Every function here is named geshmak_updates_table_*. Older copies of this file in
-// other Geshmak! plugins may load first and win the older names, so the table uses
+// other Geshmak plugins may load first and win the older names, so the table uses
 // names of its own and takes over the section at priority 21.
 // ---------------------------------------------------------------------------
 
@@ -214,7 +214,7 @@ if ( ! function_exists( 'geshmak_updates_table_register' ) ) {
 	function geshmak_updates_table_register() {
 		add_settings_section(
 			'geshmak_updates_channels',
-			__( 'Geshmak! plugins', 'geshmak-updates' ),
+			__( 'Geshmak plugins', 'geshmak-updates' ),
 			'geshmak_updates_table_render',
 			GESHMAK_UPDATES_SETTINGS_SLUG
 		);
@@ -223,7 +223,7 @@ if ( ! function_exists( 'geshmak_updates_table_register' ) ) {
 
 if ( ! function_exists( 'geshmak_updates_table_rows' ) ) {
 	/**
-	 * Every installed Geshmak! plugin, active or not, matched to its update registration.
+	 * Every installed Geshmak plugin, active or not, matched to its update registration.
 	 *
 	 * A plugin's folder is not always its update slug, so a registration also matches on
 	 * its repository's name or its main file's name.
@@ -340,7 +340,7 @@ if ( ! function_exists( 'geshmak_updates_table_render' ) ) {
 
 		$rows = geshmak_updates_table_rows();
 		if ( empty( $rows ) ) {
-			echo '<p>' . esc_html__( 'No Geshmak! plugins are installed.', 'geshmak-updates' ) . '</p>';
+			echo '<p>' . esc_html__( 'No Geshmak plugins are installed.', 'geshmak-updates' ) . '</p>';
 			return;
 		}
 

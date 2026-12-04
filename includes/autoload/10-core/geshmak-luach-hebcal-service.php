@@ -15,7 +15,7 @@
  *     failures remembered, one request at a time per cache entry.
  *   - Return clean, structured PHP arrays — not raw JSON.
  *
- * DEVELOPED BY TOM GOLDSTEIN > GESHMAK! > https://geshmak.com.au/
+ * DEVELOPED BY TOM KRIHA GOLDSTEIN // GESHMAK // https://geshmak.com.au/
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
